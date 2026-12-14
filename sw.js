@@ -1,5 +1,5 @@
 /* Lets the app open without internet after the first visit. Music is not saved (it is big), so music needs internet. */
-var V='bam-v2';
+var V='bam-v3';
 var SHELL=['./','index.html','style.css','app.js','config.js','meta.js','stickers.js','art.js','page-flip.js','manifest.webmanifest','cover.png','icon-192.png','icon-512.png','icon-180.png',
  'fonts/gaegu-latin-400-normal.woff2','fonts/gaegu-latin-700-normal.woff2','fonts/literata-latin-400-normal.woff2','fonts/literata-latin-600-normal.woff2','fonts/literata-latin-400-italic.woff2'];
 function getBooks(c,i){return fetch('books-'+i+'.js',{cache:'no-cache'}).then(function(r){if(!r.ok)return;return c.put('books-'+i+'.js',r).then(function(){return getBooks(c,i+1)})}).catch(function(){})}

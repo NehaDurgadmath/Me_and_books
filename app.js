@@ -23,7 +23,7 @@ function picsOf(b){if(CFG.art==='generated')return [];var a=[];for(var i=0;i<(b.
 
 /* ---------- little message at the bottom ---------- */
 var toastT;
-function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},2200)}
+function toast(msg,ms){var t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},ms||2200)}
 
 /* ---------- lights: the pull cord ---------- */
 function applyTheme(id,save){
@@ -349,7 +349,22 @@ function setTrack(i,play){
   try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:t.name,artist:t.by||'Book and me'})}}catch(e){}
   updMusicUI();if(play)doPlay();
 }
-function doPlay(){var p=aud.play();if(p&&p.catch)p.catch(function(){toast('Tap the play button ♪')})}
+function why(err){
+  var t=TR[ti];if(!t)return;
+  fetch(t.file,{method:'HEAD',cache:'no-store'}).then(function(r){
+    var m=r.ok?'This browser could not play it ('+((err&&err.name)||'error')+')':'Song file not found ('+r.status+'): '+t.file;
+    showMusErr(m);
+  }).catch(function(){showMusErr('Could not reach the song. Check your internet.')});
+}
+function showMusErr(m){toast(m,5000);var e=$('#npby');if(e&&sheetOpen()&&sheetKind==='music')e.textContent='\u26a0 '+m}
+function doPlay(){
+  var p=aud.play();
+  if(p&&p.catch)p.catch(function(err){
+    if(err&&err.name==='AbortError')return;
+    if(err&&err.name==='NotAllowedError'){toast('Tap the big play button once more \u266a');return}
+    if(!aud.error)why(err);
+  });
+}
 function togglePlay(){if(!loaded){setTrack(ti,true);return}if(aud.paused)doPlay();else aud.pause()}
 function nextT(){var n;if(mus.s&&TR.length>1){do{n=Math.floor(Math.random()*TR.length)}while(n===ti)}else n=(ti+1)%TR.length;setTrack(n,true)}
 function prevT(){if(loaded&&aud.currentTime>4){aud.currentTime=0;return}setTrack((ti-1+TR.length)%TR.length,true)}
@@ -377,7 +392,7 @@ function updTime(){
 aud.addEventListener('play',function(){updMusicUI()});aud.addEventListener('pause',function(){updMusicUI()});
 aud.addEventListener('timeupdate',updTime);aud.addEventListener('loadedmetadata',updTime);
 aud.addEventListener('ended',function(){if(mus.r){aud.currentTime=0;doPlay()}else nextT()});
-aud.addEventListener('error',function(){if(loaded)toast('That song did not load. Try another one.')});
+aud.addEventListener('error',function(){if(loaded)why(aud.error)});
 try{if('mediaSession' in navigator){var ms=navigator.mediaSession;ms.setActionHandler('play',function(){doPlay()});ms.setActionHandler('pause',function(){aud.pause()});ms.setActionHandler('nexttrack',nextT);ms.setActionHandler('previoustrack',prevT)}}catch(e){}
 
 /* ---------- mail: search page ---------- */
